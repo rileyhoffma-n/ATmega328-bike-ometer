@@ -16,8 +16,8 @@ volatile uint8_t wheelRevCompleted = 0x00;	//flag
 volatile uint32_t rawSpeed;	//the speed in mph x 100 * 1000 (times 100k)
 volatile uint8_t unitsFlag = 0x00;		//start in imperial units (0x00) by default
 volatile uint32_t wheelCircumference = 86300;	//the circumference of the wheel * 1000 in inches
-uint8_t wholeSpeed;
-uint8_t fracSpeed;
+uint8_t wholeSpeed = 0;
+uint8_t fracSpeed = 0;
 
 //distance
 volatile uint32_t rawRevPerHundredthMile = 0;
@@ -29,7 +29,7 @@ volatile uint8_t revCounter = 0;		//keeps track of the completed revolutions, wi
 volatile uint32_t hundredthsTraveled;	//the amount of hundredths of a mile that you've gone for this ride
 uint32_t wholeDistance = 0;
 uint8_t fracDistance = 0;	//the hundredths of each unit of distance
-uint32_t hundredthsTraveledLifetime = 200;	//the lifetime amount 200 IS FOR TESTING ONLY
+uint32_t hundredthsTraveledLifetime = 0;	//the lifetime amount 200 IS FOR TESTING ONLY
 
 /**** FUNCTIONS ****/
 void init_tcnt1(){	//initialize TCNT1 for normal mode, clk_io/256 prescale, falling edge trigger

@@ -29,6 +29,8 @@ extern char rideBuff[21];	//room for speed, time, and distance numbers only + \0
 extern char lifetimeBuff[20];	//room for time and distance (for now) + \0
 
 //******** Macros ********
+#define LCD_POWER_PIN PINC0
+
 #define LCD_regsel_bp 0
 #define LCD_rw_bp 1
 #define LCD_data_enable_bp 2
@@ -84,5 +86,7 @@ uint8_t LCD_update_image(uint8_t saddr);
 uint8_t updateSpeedLCD(uint8_t saddr);
 uint8_t updateRideLCD(uint8_t saddr);
 uint8_t updateLifetimeLCD(uint8_t saddr);
+void LCD_POWER_ON();
+void LCD_POWER_OFF();
 
 #endif /* LCD_DRIVER_H_ */

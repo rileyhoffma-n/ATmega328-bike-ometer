@@ -27,13 +27,17 @@ extern uint8_t minutesLifetime;
 extern uint8_t hoursLifetime;
 extern uint32_t daysLifetime;
 
+extern uint32_t sleepCountdown;	//sleeps if this reaches 0, resets if any meaningful event occurs
+
 /**** MACROS ****/
+#define TIME_TO_SLEEP 60	//How many seconds the system can go without external events before sleeping
 
 /**** CALLABLE FUNCTIONS ****/
 void init_tcnt0();
 void increase_ride_time();
 void update_lifetime_time();
-
+void resetSleepCountdown();
+void decrementSleepCountdown();
 
 /**** INTERNAL FUNCTIONS ****/
 

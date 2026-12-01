@@ -14,9 +14,26 @@
 #include "EEPROM328.h"
 #include <stdio.h>	//for sprintf()
 
+void recoverEEPROM(){	//updates the persistent variables with the stored values
+	wheelCircumference = readEEPROM_32(CIRCUMFERENCE_EEPROM);
+	hundredthsTraveledLifetime = readEEPROM_32(HUNDREDTHS_EEPROM);
+	minutesLifetime = readEEPROM_8(MINUTES_EEPROM);
+	hoursLifetime = readEEPROM_8(HOURS_EEPROM);
+	daysLifetime = readEEPROM_32(DAYS_EEPROM);
+}
+
+void storeEEPROM(){		//stores the values of the persistent variables into EEPROM
+	updateEEPROM_32(CIRCUMFERENCE_EEPROM, wheelCircumference);
+	updateEEPROM_32(HUNDREDTHS_EEPROM, hundredthsTraveledLifetime);
+	updateEEPROM_8(MINUTES_EEPROM, minutesLifetime);
+	updateEEPROM_8(HOURS_EEPROM, hoursLifetime);
+	updateEEPROM_32(DAYS_EEPROM, daysLifetime);
+}
+
 
 int main(void)
 {
+	LCD_POWER_ON();	//give power to te LCD TESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTESTTEST
 	uint8_t saddr = 0x27;
 	I2C_init();	//initialize the twi module
 	LCD_init(saddr, LCD_backpack_2004, LCD_displayon_hidecursor, LCD_left2right_noshift);	//initialize LCD screen
@@ -25,10 +42,8 @@ int main(void)
 	buttons_init();	//initialize the buttons
 	
 	//Read variables from EEPROM
-	//read circumference
-	//read lifetime variables
+	recoverEEPROM();
 	
-	//WHEN YOU ARE USING THE EEPROM
 	tempCircumference = wheelCircumference;	//make them the same on startup, AFTER YOU READ EEPROM STORED VALUE INTO wheelCircumference
 	sei();
 	
@@ -49,13 +64,14 @@ int main(void)
 	updatePageFlag = 0x00; //part of the FSM
 	uint8_t updateRIDEFlag = 0x00;
 	uint8_t updateLIFETIMEFlag = 0x00;
-	
-	//EEPROM TEST
-	uint8_t test_8;
-	uint16_t test_16;
-	uint32_t test_32;
 
 	while(1){
+		
+		if(oneSecondFlag){	//if one second has elapsed, update the time
+			increase_ride_time();
+			oneSecondFlag = 0x00;	//clear the one second flag
+			decrementSleepCountdown();
+		}
 		
 		if(pressedFlag){	//if a button has been pressed
 				
@@ -63,15 +79,12 @@ int main(void)
 			//by calling get_input(), you are evaluatin the buttons and clearin te button pressed flag
 			//the fsm function will set the  update page flag if a transition occurred
 			
-		}
-		
-		if(oneSecondFlag){	//if one second has elapsed, update the time
-			increase_ride_time();
-			oneSecondFlag = 0x00;	//clear the one second flag			
+			resetSleepCountdown();	//the system is being used, so wait longer to sleep	
 		}
 		
 		if(wheelRevCompleted){
 			addDistance();	//see if the distance has changed if a new wheel revolution occurred
+			resetSleepCountdown();	//the system is being used, so wait longer to sleep
 		}
 		
 		if(hundredMillisecondFlag){	//if 100ms have elapsed, time to refresh the LCD values
@@ -101,28 +114,6 @@ int main(void)
 				interpret_distance(hundredthsTraveledLifetime);
 				sprintf(lifetimeBuff, "%05lu:%02u:%02u%05lu.%02u", daysLifetime, hoursLifetime, minutesLifetime, wholeDistance, fracDistance);
 				
-				//TEMPORARY FOR TESTING
-// 				uint16_t wholeHundredths = hundredthsTraveled / 100;
-// 				uint8_t fracHundredths = hundredthsTraveled % 100;
-// 				
-// 				updateEEPROM_8(TEST_8_ADDRESS, 123);
-// 				updateEEPROM_16(TEST_16_ADDRESS, 0xF0F0);
-// 				updateEEPROM_32(TEST_32_ADDRESS, 0xFF00FF00);
-// 				
-// 				test_8 = readEEPROM_8(TEST_8_ADDRESS);
-// 				test_16 = readEEPROM_16(TEST_16_ADDRESS);
-// 				test_32 = readEEPROM_32(TEST_32_ADDRESS);
-// 				
-// 				uint16_t upper32 = test_32 >> 16;
-// 				uint16_t lower32 = (uint16_t)(test_32 & 0x0000FFFF);
-// 				
-// 				sprintf(line1Buff, "DISTANCE TEST:");
-// 				sprintf(line2Buff, "HUNDREDTHS: %u", fracHundredths);
-// 				sprintf(line3Buff, "8=%u 16=%u", test_8, test_16);
-// 				cli();
-// 				sprintf(line4Buff, "TPR %d", ticksPerRev );
-// 				sei();
-				
 				//update the time buffer
 				updateLIFETIMEFlag = 0xFF;
 			}
@@ -147,8 +138,7 @@ int main(void)
 			//update LIFETIME
 			updateLIFETIMEFlag = 0x00;	//clear flag
 		}
-		
-		
+			
 		
 		
 // 		if(pressedFlag){	//if a button has been pressed 

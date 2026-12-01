@@ -19,16 +19,11 @@
 
 /**** MACROS ****/
 //PLACE THE ADDRESSES OF VARIABLES HERE SO THAT YOU DON'T MIX THEM UP
-#define CIRCUMFERENCE_EEPROM_ADDRESS 0	//it's a uint32, so it uses 0, 1, 2, 3
-#define DISTANCE_EEPROM_ADDRESS 4		//it's a uint32 so 4, 5, 6, 7
-#define SECONDS_EEPROM_ADDRESS 8		//it's a uint8, so just 8
-#define MINUTES_EEPROM_ADDRESS 9		//it's a uint8, so just 9
-#define HOURS_EEPROM_ADDRESS 10			//it's a uint8, so just 10
-#define DAYS_EEPROM_ADDRESS 11			//it's a uint8, so just 11
-
-#define TEST_8_ADDRESS	100
-#define TEST_16_ADDRESS	101
-#define TEST_32_ADDRESS	103
+#define CIRCUMFERENCE_EEPROM 0	//uint32 so 0-3
+#define HUNDREDTHS_EEPROM 4		//uint32 so 4-7
+#define MINUTES_EEPROM 8		//uint8 so 8
+#define HOURS_EEPROM 9			//uint8 so 9
+#define DAYS_EEPROM	10			//uint32 so 10-13
 
 /**** CALLABLE FUNCTIONS ****/
 void updateEEPROM_8(uint16_t address, uint8_t data);	//places uint8_t data into address of EEPROM if it is different than what's already there

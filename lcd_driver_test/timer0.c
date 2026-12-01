@@ -18,10 +18,11 @@ uint8_t minutesRide;
 uint8_t hoursRide;
 uint16_t daysRide;
 
-uint8_t minutesLifetime = 20;	//THE DECLARED VALUES ARE FOR TESTING ONLY
-uint8_t hoursLifetime = 1;
-uint32_t daysLifetime = 10;
+uint8_t minutesLifetime = 0;	//Will be overwritten with value from EEPROM
+uint8_t hoursLifetime = 0;
+uint32_t daysLifetime = 0;
 
+uint32_t sleepCountdown = TIME_TO_SLEEP;	//sleeps if this reaches 0, resets if any meaningful event occurs
 
 /**** FUNCTIONS ****/
 
@@ -91,4 +92,16 @@ ISR(TIMER0_COMPA_vect) {	//ISR for timer output compare A being triggered
 		numHundredMsTicks = 0;	//reset 100 ms ticks
 	}
 
+}
+
+void resetSleepCountdown(){
+	sleepCountdown = TIME_TO_SLEEP;
+}
+
+void decrementSleepCountdown(){
+	sleepCountdown--;
+	
+	if(sleepCountdown == 0 || sleepCountdown > TIME_TO_SLEEP){	//if you hit 0 or underflowed
+		//sleep
+	}
 }

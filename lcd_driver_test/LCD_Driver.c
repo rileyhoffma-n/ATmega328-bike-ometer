@@ -339,3 +339,13 @@ uint8_t updateLifetimeLCD(uint8_t saddr){	//only changes the numbers (not the co
 	
 	return 0xFF; //success
 }
+
+void LCD_POWER_ON(){
+	DDRC |= 0x01;	//make PC0 an output
+	PORTC &= ~(0x01);	//set PC0 to LOW
+}
+
+void LCD_POWER_OFF(){
+	DDRC |= 0x01;	//make PC0 an output
+	PORTC |= 0x01;	//set PC0 to HIGH
+}
